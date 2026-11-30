@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.43.33 — 2026-11-30
+
+- **pywal works on openSUSE again.** `scripts/fix-imagemagick-policy.sh` only
+  matched `<policy domain="module" … TXT …>` on a single line, but Tumbleweed
+  wraps the element (`domain="module"` on one line, `pattern="{MSL,…,TXT,…}"`
+  on the next), so nothing was patched: every `wal` run spent ~3 minutes
+  retrying palette sizes and then wrote no `colors.json` — a silent no-result.
+  The match now tolerates the wrapped form, and the openSUSE policy location
+  (`/usr/etc/ImageMagick-7/policy.xml`) is in the candidate list. Verified in a
+  Tumbleweed container: 17 colours extracted, second run a no-op.
+
 ## 0.43.32 — 2026-11-27
 
 - **Vendors hyprtk-term 0.2.9.** Copy and paste were dead in the terminal: its
