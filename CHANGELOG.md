@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.43.34 — 2026-12-02
+
+- **A PiP/PBP switch no longer strands the desktop widgets in the middle of the
+  screen.** Widget positions are stored in pixels, so a column on the right edge
+  of a 3840x1080 panel is clamped to the PiP-sized (1920x1080) right edge — and
+  that clamped position was what ended up saved. Switching PiP off then left the
+  column half-way across the desktop, because nothing tied it back to the edge.
+  Three changes:
+  - **Free placements are clamped for display, not for storage.**
+    `WidgetFrame` clamps a free widget's on-screen offset into the usable area
+    (`freeX`/`freeY`), so nothing can hang off a shrunken screen; the stored
+    margin is untouched, so the widget returns when the screen grows. The move
+    hit-test uses the same values, so a clamped widget stays grabbable even when
+    its margin is off-screen.
+  - **A drop against the right/bottom edge records an anchor.** `WidgetMove`
+    now tells `widgets_layout.py snap` when a drop landed on an edge
+    (`anchor_x` / `anchor_y` in the widget block, and on the group anchor it
+    re-positions). On any output size change the shell runs
+    `widgets_layout.py refit` for the screen that changed and the group or
+    widget follows its edge; a widget that was not dropped against an edge is
+    never relocated, so the visualizer stays where it was put.
+  - **Reload no longer bakes a derived position into the config.** The bar
+    menu's Reload saved *every* live rect before reloading — including a layout
+    that had been clamped to fit a PiP screen — so one Reload inside PiP
+    destroyed the real arrangement permanently. It now saves only drops whose
+    async write has not been confirmed yet (`WidgetMove.committed`).
+  - The widget-surface rebuild that survives a mode change (`shell.qml`) waits
+    for the refit to land, with a 2 s watchdog so a backend failure can never
+    leave the widgets gone.
+- Tests: 182 (new `ScreenRefit` cases cover the anchor maths, the config write
+  path, and that a second pass is a no-op).
+
 ## 0.43.33 — 2026-11-30
 
 - **pywal works on openSUSE again.** `scripts/fix-imagemagick-policy.sh` only
